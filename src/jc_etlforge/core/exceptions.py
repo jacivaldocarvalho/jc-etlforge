@@ -32,3 +32,7 @@ class RetryExhaustedError(ExecutionError):
 
     The original exception is available as ``__cause__``.
     """
+
+
+class PluginError(EtlForgeError):
+    """Raised when a plugin cannot be loaded, validated, or resolved."""

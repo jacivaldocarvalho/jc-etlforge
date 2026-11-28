@@ -28,6 +28,7 @@ from jc_etlforge.core import (
     Pipeline,
     PipelineContext,
     PipelineError,
+    PluginError,
     ProcessExecutor,
     RetryExhaustedError,
     Sink,
@@ -36,8 +37,15 @@ from jc_etlforge.core import (
     Transformer,
     with_retry,
 )
+from jc_etlforge.plugins import (
+    clear_registry,
+    get_plugin,
+    list_plugins,
+    load_plugins,
+    register_plugin,
+)
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"
 
 __all__ = [
     "__version__",
@@ -56,6 +64,7 @@ __all__ = [
     "Pipeline",
     "PipelineContext",
     "PipelineError",
+    "PluginError",
     "PositionalFileSink",
     "PositionalFileSource",
     "ProcessExecutor",
@@ -66,5 +75,10 @@ __all__ = [
     "Source",
     "ThreadedExecutor",
     "Transformer",
+    "clear_registry",
+    "get_plugin",
+    "list_plugins",
+    "load_plugins",
+    "register_plugin",
     "with_retry",
 ]

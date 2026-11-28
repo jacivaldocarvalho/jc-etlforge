@@ -10,14 +10,8 @@ Sprint 4 adds optional parallel execution: ``Pipeline.run`` accepts
 ``retries``. With the defaults (``max_workers=1``, no retries) the
 behaviour is identical to Sprint 3.
 
-To support ``ProcessExecutor``, the per-record callable passed to the
-engine is a **module-level function** (:func:`_run_transformer`), not a
-closure. Closures are not picklable and would break the process pool.
-
-Metrics are always counted in the **parent** process (inside
-``_apply_transformer``), so they flow back to the returned context even
-when ``executor="process"``. The worker's throwaway context is only used
-for logging and error messages.
+Sprint 5 adds :meth:`Pipeline.from_config`, which builds a pipeline from a
+declarative dict and resolves transformers by name (built-in or plugin).
 """
 
 from __future__ import annotations
@@ -33,7 +27,11 @@ from jc_etlforge.core.engine.base import Executor
 from jc_etlforge.core.engine.process import ProcessExecutor
 from jc_etlforge.core.engine.retry import with_retry
 from jc_etlforge.core.engine.thread import ThreadedExecutor
-from jc_etlforge.core.exceptions import PipelineError, RetryExhaustedError
+from jc_etlforge.core.exceptions import (
+    ConfigurationError,
+    PipelineError,
+    RetryExhaustedError,
+)
 
 _EXECUTORS: dict[str, type[Executor]] = {
     "thread": ThreadedExecutor,
@@ -119,6 +117,57 @@ class Pipeline:
         if isinstance(other, Sink):
             return self.sink(other)
         raise TypeError(f"cannot compose Pipeline with {type(other).__name__}")
+
+    # -- config-based construction ----------------------------------------
+
+    @classmethod
+    def from_config(cls, config: dict[str, Any]) -> Pipeline:
+        """Build a pipeline from a declarative dict.
+
+        The dict shape is::
+
+            {
+                "name": "my-pipeline",
+                "source": {"type": "JsonSource", "path": "in.json"},
+                "transformers": [
+                    {"type": "RegexTransformer", "field": "email",
+                     "pattern": "@example\\\\.com$", "replacement": "@example.org"}
+                ],
+                "sink": {"type": "CsvSink", "path": "out.csv",
+                         "fields": ["id", "name", "email"]},
+            }
+
+        ``type`` is resolved first against the built-in component registry
+        (``jc_etlforge.components``), then against the plugin registry. Any
+        other keys are passed as keyword arguments to the constructor.
+
+        Raises:
+            ConfigurationError: If the config is malformed or a type cannot
+                be resolved.
+        """
+        if not isinstance(config, dict):
+            raise ConfigurationError("pipeline config must be a dict")
+        try:
+            name = config.get("name", "pipeline")
+            source_cfg = config["source"]
+            sink_cfg = config["sink"]
+            transformers_cfg = config.get("transformers", [])
+        except KeyError as exc:
+            raise ConfigurationError(
+                f"pipeline config missing required key: {exc.args[0]!r}"
+            ) from exc
+
+        pipeline = cls(name=name)
+        pipeline.source(_build_component("source", source_cfg))
+        for idx, t_cfg in enumerate(transformers_cfg):
+            try:
+                pipeline.transform(_build_component("transformer", t_cfg))
+            except ConfigurationError as exc:
+                raise ConfigurationError(
+                    f"transformers[{idx}]: {exc}"
+                ) from exc
+        pipeline.sink(_build_component("sink", sink_cfg))
+        return pipeline
 
     # -- context manager ---------------------------------------------------
 
@@ -244,3 +293,62 @@ class Pipeline:
         except RetryExhaustedError:
             ctx.record("rows.failed")
             raise
+
+
+def _resolve_component_class(kind: str, name: str) -> type:
+    """Resolve a component class by name, built-in first, then plugins."""
+    from jc_etlforge.components import (
+        CsvSink,
+        CsvSource,
+        FilterTransformer,
+        JsonSink,
+        JsonSource,
+        PositionalFileSink,
+        PositionalFileSource,
+        RegexTransformer,
+        RenameTransformer,
+    )
+
+    builtin: dict[str, type] = {
+        "JsonSource": JsonSource,
+        "CsvSource": CsvSource,
+        "PositionalFileSource": PositionalFileSource,
+        "JsonSink": JsonSink,
+        "CsvSink": CsvSink,
+        "PositionalFileSink": PositionalFileSink,
+        "RegexTransformer": RegexTransformer,
+        "RenameTransformer": RenameTransformer,
+        "FilterTransformer": FilterTransformer,
+    }
+    if name in builtin:
+        return builtin[name]
+    # Plugin fallback: import lazily to avoid a circular import
+    # (plugins -> core.base -> core.pipeline -> plugins).
+    from jc_etlforge.plugins import get_plugin
+
+    try:
+        return get_plugin(name)
+    except Exception as exc:  # noqa: BLE001
+        raise ConfigurationError(
+            f"unknown {kind} type {name!r}; not a built-in and not a "
+            f"registered plugin"
+        ) from exc
+
+
+def _build_component(kind: str, spec: Any) -> Any:
+    """Build a Source, Transformer, or Sink from a config dict."""
+    if not isinstance(spec, dict):
+        raise ConfigurationError(
+            f"{kind} config must be a dict, got {type(spec).__name__}"
+        )
+    if "type" not in spec:
+        raise ConfigurationError(f"{kind} config missing 'type'")
+    type_name = spec["type"]
+    kwargs = {k: v for k, v in spec.items() if k != "type"}
+    cls = _resolve_component_class(kind, type_name)
+    try:
+        return cls(**kwargs)
+    except TypeError as exc:
+        raise ConfigurationError(
+            f"failed to build {kind} {type_name!r}: {exc}"
+        ) from exc

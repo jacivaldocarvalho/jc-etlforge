@@ -16,6 +16,7 @@ from jc_etlforge.core.exceptions import (
     EtlForgeError,
     ExecutionError,
     PipelineError,
+    PluginError,
     RetryExhaustedError,
 )
 from jc_etlforge.core.pipeline import Pipeline
@@ -30,6 +31,7 @@ __all__ = [
     "Pipeline",
     "PipelineContext",
     "PipelineError",
+    "PluginError",
     "ProcessExecutor",
     "RetryExhaustedError",
     "Sink",
