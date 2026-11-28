@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jc-etlforge-example-plugin"
+version = "0.1.0"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = ["jc-etlforge>=0.7.0"]
+
+[project.entry-points."jc_etlforge.transformers"]
+titlecase = "jc_etlforge_example_plugin:TitleCaseTransformer"
+cast = "jc_etlforge_example_plugin:CastTransformer"
