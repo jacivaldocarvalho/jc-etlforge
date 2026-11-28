@@ -56,3 +56,27 @@ class ListSink(Sink):
 
     def write(self, record: Any, context: PipelineContext) -> None:
         self.collected.append(record)
+
+
+class FlakyTransformer(Transformer):
+    """Transformer that raises on the first ``failures`` calls, then works.
+
+    ``failures`` and ``succeed_after`` are class attributes (not instance
+    state) on purpose: they must survive pickling for the ProcessExecutor
+    tests. The default is 0 failures, so the transformer is a no-op by
+    default.
+    """
+
+    failures: int = 0
+    succeed_after: int = 0
+    attempts: list[int] = []  # per-instance, reset by constructor
+
+    def __init__(self, name: str = "flaky") -> None:
+        super().__init__(name)
+        self._attempts = 0
+
+    def process(self, record: Any, context: PipelineContext) -> Any:
+        self._attempts += 1
+        if self._attempts <= type(self).failures:
+            raise RuntimeError(f"transient failure #{self._attempts}")
+        return record

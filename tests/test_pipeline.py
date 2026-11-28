@@ -4,11 +4,12 @@ from __future__ import annotations
 
 import pytest
 
-from jc_etlforge.core.exceptions import PipelineError
+from jc_etlforge.core.exceptions import PipelineError, RetryExhaustedError
 from jc_etlforge.core.pipeline import Pipeline
 from tests.helpers import (
     DoubleTransformer,
     FilterOddTransformer,
+    FlakyTransformer,
     ListSink,
     ListSource,
 )
@@ -91,3 +92,96 @@ def test_run_without_context_raises() -> None:
 
     with pytest.raises(PipelineError, match="requires a context"):
         pipeline.run()
+
+
+def test_run_with_threaded_executor() -> None:
+    sink = ListSink()
+    pipeline = (
+        Pipeline("threaded")
+        .source(ListSource([1, 2, 3, 4]))
+        .transform(DoubleTransformer())
+        .sink(sink)
+    )
+    with pipeline:
+        pipeline.run(executor="thread", max_workers=2)
+
+    assert sink.collected == [2, 4, 6, 8]
+
+
+def test_run_with_process_executor() -> None:
+    sink = ListSink()
+    pipeline = (
+        Pipeline("processed")
+        .source(ListSource([1, 2, 3, 4]))
+        .transform(DoubleTransformer())
+        .sink(sink)
+    )
+    with pipeline:
+        pipeline.run(executor="process", max_workers=2)
+
+    assert sink.collected == [2, 4, 6, 8]
+
+
+def test_run_rejects_unknown_executor() -> None:
+    pipeline = (
+        Pipeline("bad").source(ListSource([1])).sink(ListSink())
+    )
+    with pipeline, pytest.raises(PipelineError, match="unknown executor"):
+        pipeline.run(executor="celery")
+
+
+def test_run_rejects_invalid_max_workers() -> None:
+    pipeline = Pipeline("w").source(ListSource([1])).sink(ListSink())
+    with pipeline, pytest.raises(ValueError, match="max_workers must be >= 1"):
+        pipeline.run(max_workers=0)
+
+
+def test_run_retries_transient_failures() -> None:
+    # Reset the class-level failure counter for test isolation.
+    FlakyTransformer.failures = 2
+    try:
+        sink = ListSink()
+        pipeline = (
+            Pipeline("retry")
+            .source(ListSource([1]))
+            .transform(FlakyTransformer())
+            .sink(sink)
+        )
+        with pipeline:
+            pipeline.run(retries=3, retry_backoff=0.0)
+        assert sink.collected == [1]
+    finally:
+        FlakyTransformer.failures = 0
+
+
+def test_run_raises_after_retries_exhausted() -> None:
+    FlakyTransformer.failures = 5
+    try:
+        pipeline = (
+            Pipeline("exhausted")
+            .source(ListSource([1]))
+            .transform(FlakyTransformer())
+            .sink(ListSink())
+        )
+        with pipeline, pytest.raises(
+            RetryExhaustedError, match="failed after 3 attempts"
+        ):
+            pipeline.run(retries=3, retry_backoff=0.0)
+    finally:
+        FlakyTransformer.failures = 0
+
+def test_process_executor_preserves_metrics() -> None:
+    """Metrics are counted in the parent, so they flow back with processes."""
+    sink = ListSink()
+    pipeline = (
+        Pipeline("processed-metrics")
+        .source(ListSource([1, 2, 3, 4]))
+        .transform(FilterOddTransformer())
+        .sink(sink)
+    )
+    with pipeline as ctx:
+        pipeline.run(executor="process", max_workers=2)
+
+    assert sink.collected == [2, 4]
+    assert ctx.metrics["rows.filtered"] == 2
+    assert ctx.metrics["rows.transformed"] == 2

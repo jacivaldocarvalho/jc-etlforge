@@ -20,31 +20,51 @@ from jc_etlforge.components import (
 )
 from jc_etlforge.core import (
     Component,
+    ComponentError,
+    ConfigurationError,
+    EtlForgeError,
+    ExecutionError,
+    Executor,
     Pipeline,
     PipelineContext,
+    PipelineError,
+    ProcessExecutor,
+    RetryExhaustedError,
     Sink,
     Source,
+    ThreadedExecutor,
     Transformer,
+    with_retry,
 )
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 
 __all__ = [
     "__version__",
     "Component",
+    "ComponentError",
+    "ConfigurationError",
     "CsvSink",
     "CsvSource",
+    "EtlForgeError",
+    "ExecutionError",
+    "Executor",
     "FieldSpec",
     "FilterTransformer",
     "JsonSink",
     "JsonSource",
     "Pipeline",
     "PipelineContext",
+    "PipelineError",
     "PositionalFileSink",
     "PositionalFileSource",
+    "ProcessExecutor",
     "RegexTransformer",
     "RenameTransformer",
+    "RetryExhaustedError",
     "Sink",
     "Source",
+    "ThreadedExecutor",
     "Transformer",
+    "with_retry",
 ]

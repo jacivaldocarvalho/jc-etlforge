@@ -21,3 +21,14 @@ class ComponentError(EtlForgeError):
 
 class ConfigurationError(EtlForgeError):
     """Raised when a pipeline configuration is invalid."""
+
+
+class ExecutionError(EtlForgeError):
+    """Raised when an execution engine fails (e.g. after retries)."""
+
+
+class RetryExhaustedError(ExecutionError):
+    """Raised when all retry attempts have failed.
+
+    The original exception is available as ``__cause__``.
+    """
