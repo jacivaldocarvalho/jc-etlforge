@@ -1,7 +1,7 @@
 # JC Etlforge
 
 [![CI](https://github.com/jacivaldocarvalho/jc-etlforge/actions/workflows/ci.yml/badge.svg)](https://github.com/jacivaldocarvalho/jc-etlforge/actions/workflows/ci.yml)
-[![PyPI](https://img.shields.io/pypi/v/jc-etlforge.svg)](https://pypi.org/project/jc-etlforge/)
+[![PyPI](https://img.shields.io/pypi/v/jc-etlforge.svg?v=2)](https://pypi.org/project/jc-etlforge/)
 [![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11%20%7C%203.12-blue)](https://www.python.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
