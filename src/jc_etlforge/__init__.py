@@ -6,6 +6,18 @@ declaratively, with support for plugins, concurrency, and a CLI.
 
 from __future__ import annotations
 
+from jc_etlforge.components import (
+    CsvSink,
+    CsvSource,
+    FieldSpec,
+    FilterTransformer,
+    JsonSink,
+    JsonSource,
+    PositionalFileSink,
+    PositionalFileSource,
+    RegexTransformer,
+    RenameTransformer,
+)
 from jc_etlforge.core import (
     Component,
     Pipeline,
@@ -15,13 +27,23 @@ from jc_etlforge.core import (
     Transformer,
 )
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "__version__",
     "Component",
+    "CsvSink",
+    "CsvSource",
+    "FieldSpec",
+    "FilterTransformer",
+    "JsonSink",
+    "JsonSource",
     "Pipeline",
     "PipelineContext",
+    "PositionalFileSink",
+    "PositionalFileSource",
+    "RegexTransformer",
+    "RenameTransformer",
     "Sink",
     "Source",
     "Transformer",
