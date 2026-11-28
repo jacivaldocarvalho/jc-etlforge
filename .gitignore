@@ -23,9 +23,13 @@ htmlcov/
 # IDE
 .idea/
 .vscode/
+.vscode
 
 # OS
 .DS_Store
 
 # Ruff
 .ruff_cache/
+
+#docs internal
+.doc/
