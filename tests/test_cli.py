@@ -224,3 +224,50 @@ def test_plugins_list_reports_plugin_error(runner: CliRunner) -> None:
 
     assert result.exit_code == EXIT_PLUGIN
     assert "plugin error" in result.output
+
+
+def test_run_resolves_entry_point_plugins(runner: CliRunner, tmp_path: Path, monkeypatch) -> None:
+    """`run` must call load_plugins() so entry-point plugins resolve.
+
+    Without this, a pipeline using a plugin transformer fails with
+    "unknown transformer type '<name>'" even when the plugin is
+    installed and `plugins list` shows it.
+    """
+    from jc_etlforge.core.base import Transformer
+    from jc_etlforge.plugins import clear_registry, register_plugin
+
+    class _Dummy(Transformer):
+        def process(self, record, context):
+            return record
+
+    clear_registry()
+    try:
+
+        def fake_load_plugins(*args, **kwargs):
+            register_plugin("dummy", _Dummy)
+
+        monkeypatch.setattr("jc_etlforge.cli.load_plugins", fake_load_plugins)
+
+        out = tmp_path / "out.csv"
+        config = tmp_path / "pipeline.yaml"
+        config.write_text(
+            f"""
+name: plugin-run
+source:
+  type: JsonSource
+  path: {FIXTURES / "in.json"}
+transformers:
+  - type: dummy
+sink:
+  type: CsvSink
+  path: {out}
+  fields: [id, name, email]
+""",
+            encoding="utf-8",
+        )
+
+        result = runner.invoke(main, ["run", str(config)])
+        assert result.exit_code == 0, result.output
+        assert out.exists()
+    finally:
+        clear_registry()

@@ -26,6 +26,7 @@ from jc_etlforge import __version__
 from jc_etlforge.config import load_config
 from jc_etlforge.core.exceptions import (
     ConfigurationError,
+    ExecutionError,
     PipelineError,
     PluginError,
 )
@@ -106,6 +107,7 @@ def run(
     """Execute a pipeline described by CONFIG_PATH (YAML or JSON)."""
     _setup_logging(verbose, quiet)
     try:
+        load_plugins()
         config = load_config(config_path)
         pipeline = Pipeline.from_config(config)
         pipeline.validate()
@@ -122,6 +124,9 @@ def run(
         raise SystemExit(EXIT_CONFIG) from exc
     except PipelineError as exc:
         click.echo(f"pipeline error: {exc}", err=True)
+        raise SystemExit(EXIT_PIPELINE) from exc
+    except ExecutionError as exc:
+        click.echo(f"execution error: {exc}", err=True)
         raise SystemExit(EXIT_PIPELINE) from exc
     except PluginError as exc:
         click.echo(f"plugin error: {exc}", err=True)
@@ -141,6 +146,7 @@ def validate(config_path: str, verbose: bool, quiet: bool) -> None:
     """Validate CONFIG_PATH without executing the pipeline."""
     _setup_logging(verbose, quiet)
     try:
+        load_plugins()
         config = load_config(config_path)
         pipeline = Pipeline.from_config(config)
         pipeline.validate()
@@ -150,6 +156,9 @@ def validate(config_path: str, verbose: bool, quiet: bool) -> None:
     except PipelineError as exc:
         click.echo(f"pipeline error: {exc}", err=True)
         raise SystemExit(EXIT_PIPELINE) from exc
+    except PluginError as exc:
+        click.echo(f"plugin error: {exc}", err=True)
+        raise SystemExit(EXIT_PLUGIN) from exc
     if not quiet:
         click.echo(f"config {config_path!r} is valid")
 
