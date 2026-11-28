@@ -72,5 +72,5 @@ def with_retry(
         yield
 
     decorator.__enter__ = _ctx().__enter__  # type: ignore[attr-defined]
-    decorator.__exit__ = _ctx().__exit__    # type: ignore[attr-defined]
+    decorator.__exit__ = _ctx().__exit__  # type: ignore[attr-defined]
     return decorator

@@ -72,10 +72,7 @@ def load_plugins(
                 f"failed to load plugin {ep.name!r} from {ep.value!r}: {exc}"
             ) from exc
         if not (isinstance(obj, type) and issubclass(obj, Transformer)):
-            raise PluginError(
-                f"plugin {ep.name!r} must be a Transformer subclass, "
-                f"got {obj!r}"
-            )
+            raise PluginError(f"plugin {ep.name!r} must be a Transformer subclass, got {obj!r}")
         target[ep.name] = obj
     return target
 
@@ -94,8 +91,7 @@ def get_plugin(
         return source[name]
     except KeyError as exc:
         raise PluginError(
-            f"unknown plugin {name!r}; registered plugins: "
-            f"{sorted(source) or 'none'}"
+            f"unknown plugin {name!r}; registered plugins: {sorted(source) or 'none'}"
         ) from exc
 
 
@@ -113,13 +109,9 @@ def register_plugin(
     registry: dict[str, type[Transformer]] | None = None,
 ) -> None:
     """Manually register a plugin. Useful for tests and ad-hoc extensions."""
-    if not (
-        isinstance(transformer_cls, type)
-        and issubclass(transformer_cls, Transformer)
-    ):
+    if not (isinstance(transformer_cls, type) and issubclass(transformer_cls, Transformer)):
         raise PluginError(
-            f"cannot register {transformer_cls!r} as {name!r}: "
-            f"must be a Transformer subclass"
+            f"cannot register {transformer_cls!r} as {name!r}: must be a Transformer subclass"
         )
     target = _REGISTRY if registry is None else registry
     target[name] = transformer_cls

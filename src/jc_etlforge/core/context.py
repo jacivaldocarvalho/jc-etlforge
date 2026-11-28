@@ -30,9 +30,7 @@ class PipelineContext:
 
     name: str = "pipeline"
     config: dict[str, Any] = field(default_factory=dict)
-    logger: logging.Logger = field(
-        default_factory=lambda: logging.getLogger("jc_etlforge")
-    )
+    logger: logging.Logger = field(default_factory=lambda: logging.getLogger("jc_etlforge"))
     metrics: Counter[str] = field(default_factory=Counter)
     started_at: float | None = None
 
@@ -49,9 +47,7 @@ class PipelineContext:
     ) -> None:
         elapsed = self.elapsed
         if exc is not None:
-            self.logger.error(
-                "context exited with error after %.3fs: %s", elapsed, exc
-            )
+            self.logger.error("context exited with error after %.3fs: %s", elapsed, exc)
         else:
             self.logger.debug("context exited cleanly after %.3fs", elapsed)
 

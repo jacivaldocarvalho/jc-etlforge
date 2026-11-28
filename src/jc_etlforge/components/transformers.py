@@ -41,36 +41,28 @@ class RegexTransformer(Transformer):
         missing: str = "skip",
         name: str | None = None,
     ) -> None:
-        self.fields: list[str] = (
-            [field] if isinstance(field, str) else list(field)
-        )
+        self.fields: list[str] = [field] if isinstance(field, str) else list(field)
         if not self.fields:
             raise ComponentError("RegexTransformer requires at least one field")
         if missing not in {"skip", "error"}:
             raise ComponentError(
-                f"RegexTransformer missing must be 'skip' or 'error', "
-                f"got {missing!r}"
+                f"RegexTransformer missing must be 'skip' or 'error', got {missing!r}"
             )
         super().__init__(name or f"regex:{','.join(self.fields)}")
         self.pattern = re.compile(pattern, flags)
         self.replacement = replacement
         self.missing = missing
 
-    def process(
-        self, record: dict[str, Any], context: PipelineContext
-    ) -> dict[str, Any]:
+    def process(self, record: dict[str, Any], context: PipelineContext) -> dict[str, Any]:
         new_record = dict(record)
         for field in self.fields:
             if field not in new_record:
                 if self.missing == "error":
                     raise ComponentError(
-                        f"RegexTransformer field {field!r} not found "
-                        f"in record: {record!r}"
+                        f"RegexTransformer field {field!r} not found in record: {record!r}"
                     )
                 continue
-            new_record[field] = self.pattern.sub(
-                self.replacement, str(new_record[field])
-            )
+            new_record[field] = self.pattern.sub(self.replacement, str(new_record[field]))
         return new_record
 
 
@@ -89,9 +81,7 @@ class RenameTransformer(Transformer):
         super().__init__(name or "rename")
         self.mapping = dict(mapping)
 
-    def process(
-        self, record: dict[str, Any], context: PipelineContext
-    ) -> dict[str, Any]:
+    def process(self, record: dict[str, Any], context: PipelineContext) -> dict[str, Any]:
         return {self.mapping.get(key, key): value for key, value in record.items()}
 
 
@@ -114,8 +104,7 @@ class FilterTransformer(Transformer):
         super().__init__(name or f"filter:{field}:{op}")
         if op not in self._OPS:
             raise ComponentError(
-                f"FilterTransformer op must be one of {sorted(self._OPS)}, "
-                f"got {op!r}"
+                f"FilterTransformer op must be one of {sorted(self._OPS)}, got {op!r}"
             )
         self.field = field
         self.op = op
@@ -136,9 +125,7 @@ class FilterTransformer(Transformer):
             return re.search(self.value, str(actual)) is None
         raise AssertionError(f"unreachable op: {self.op}")
 
-    def process(
-        self, record: dict[str, Any], context: PipelineContext
-    ) -> dict[str, Any] | None:
+    def process(self, record: dict[str, Any], context: PipelineContext) -> dict[str, Any] | None:
         if self.field not in record:
             return None
         return record if self._matches(record[self.field]) else None

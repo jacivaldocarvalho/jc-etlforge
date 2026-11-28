@@ -41,32 +41,23 @@ def load_config(path: str | Path) -> dict[str, Any]:
     try:
         text = config_path.read_text(encoding="utf-8")
     except OSError as exc:
-        raise ConfigurationError(
-            f"could not read config file {config_path}: {exc}"
-        ) from exc
+        raise ConfigurationError(f"could not read config file {config_path}: {exc}") from exc
 
     if suffix in {".yaml", ".yml"}:
         try:
             data = yaml.safe_load(text)
         except yaml.YAMLError as exc:
-            raise ConfigurationError(
-                f"invalid YAML in {config_path}: {exc}"
-            ) from exc
+            raise ConfigurationError(f"invalid YAML in {config_path}: {exc}") from exc
     elif suffix == ".json":
         try:
             data = json.loads(text)
         except json.JSONDecodeError as exc:
-            raise ConfigurationError(
-                f"invalid JSON in {config_path}: {exc}"
-            ) from exc
+            raise ConfigurationError(f"invalid JSON in {config_path}: {exc}") from exc
     else:
         raise ConfigurationError(
-            f"unsupported config extension {suffix!r}; "
-            f"expected .yaml, .yml, or .json"
+            f"unsupported config extension {suffix!r}; expected .yaml, .yml, or .json"
         )
 
     if not isinstance(data, dict):
-        raise ConfigurationError(
-            f"config root must be a mapping, got {type(data).__name__}"
-        )
+        raise ConfigurationError(f"config root must be a mapping, got {type(data).__name__}")
     return data

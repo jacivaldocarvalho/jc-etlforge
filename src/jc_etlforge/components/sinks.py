@@ -41,17 +41,11 @@ class FieldSpec:
 
     def __post_init__(self) -> None:
         if self.start < 0 or self.end <= self.start:
-            raise ComponentError(
-                f"invalid FieldSpec bounds: ({self.start}, {self.end})"
-            )
+            raise ComponentError(f"invalid FieldSpec bounds: ({self.start}, {self.end})")
         if self.align not in {"left", "right"}:
-            raise ComponentError(
-                f"FieldSpec align must be 'left' or 'right', got {self.align!r}"
-            )
+            raise ComponentError(f"FieldSpec align must be 'left' or 'right', got {self.align!r}")
         if len(self.fill) != 1:
-            raise ComponentError(
-                f"FieldSpec fill must be a single character, got {self.fill!r}"
-            )
+            raise ComponentError(f"FieldSpec fill must be a single character, got {self.fill!r}")
 
     @property
     def width(self) -> int:
@@ -211,11 +205,7 @@ class PositionalFileSink(_FileSink):
         if not layout:
             raise ComponentError("PositionalFileSink requires a non-empty layout")
         self.layout: dict[str, FieldSpec] = {
-            field: (
-                spec
-                if isinstance(spec, FieldSpec)
-                else FieldSpec(spec[0], spec[1])
-            )
+            field: (spec if isinstance(spec, FieldSpec) else FieldSpec(spec[0], spec[1]))
             for field, spec in layout.items()
         }
 

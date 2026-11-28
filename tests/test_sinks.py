@@ -79,9 +79,7 @@ def test_pipeline_roundtrip_json_to_csv(tmp_path: Path) -> None:
     from jc_etlforge.core.pipeline import Pipeline
 
     src = tmp_path / "in.json"
-    src.write_text(
-        json.dumps([{"id": 1, "name": "Alice"}]), encoding="utf-8"
-    )
+    src.write_text(json.dumps([{"id": 1, "name": "Alice"}]), encoding="utf-8")
     out = tmp_path / "out.csv"
 
     pipeline = (

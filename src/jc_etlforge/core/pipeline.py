@@ -64,8 +64,7 @@ def _run_transformer(
         return _attempt()
     except Exception as exc:
         raise RetryExhaustedError(
-            f"transformer {transformer.name!r} failed after "
-            f"{retries} attempts on record {record!r}"
+            f"transformer {transformer.name!r} failed after {retries} attempts on record {record!r}"
         ) from exc
 
 
@@ -163,9 +162,7 @@ class Pipeline:
             try:
                 pipeline.transform(_build_component("transformer", t_cfg))
             except ConfigurationError as exc:
-                raise ConfigurationError(
-                    f"transformers[{idx}]: {exc}"
-                ) from exc
+                raise ConfigurationError(f"transformers[{idx}]: {exc}") from exc
         pipeline.sink(_build_component("sink", sink_cfg))
         return pipeline
 
@@ -224,13 +221,10 @@ class Pipeline:
         self.validate()
         ctx = context or self._context
         if ctx is None:
-            raise PipelineError(
-                "pipeline.run requires a context; use 'with pipeline as ctx:'"
-            )
+            raise PipelineError("pipeline.run requires a context; use 'with pipeline as ctx:'")
         if executor not in _EXECUTORS:
             raise PipelineError(
-                f"unknown executor {executor!r}; "
-                f"expected one of {sorted(_EXECUTORS)}"
+                f"unknown executor {executor!r}; expected one of {sorted(_EXECUTORS)}"
             )
 
         ctx.logger.info(
@@ -330,17 +324,14 @@ def _resolve_component_class(kind: str, name: str) -> type:
         return get_plugin(name)
     except Exception as exc:  # noqa: BLE001
         raise ConfigurationError(
-            f"unknown {kind} type {name!r}; not a built-in and not a "
-            f"registered plugin"
+            f"unknown {kind} type {name!r}; not a built-in and not a registered plugin"
         ) from exc
 
 
 def _build_component(kind: str, spec: Any) -> Any:
     """Build a Source, Transformer, or Sink from a config dict."""
     if not isinstance(spec, dict):
-        raise ConfigurationError(
-            f"{kind} config must be a dict, got {type(spec).__name__}"
-        )
+        raise ConfigurationError(f"{kind} config must be a dict, got {type(spec).__name__}")
     if "type" not in spec:
         raise ConfigurationError(f"{kind} config missing 'type'")
     type_name = spec["type"]
@@ -349,6 +340,4 @@ def _build_component(kind: str, spec: Any) -> Any:
     try:
         return cls(**kwargs)
     except TypeError as exc:
-        raise ConfigurationError(
-            f"failed to build {kind} {type_name!r}: {exc}"
-        ) from exc
+        raise ConfigurationError(f"failed to build {kind} {type_name!r}: {exc}") from exc

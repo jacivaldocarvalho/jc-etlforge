@@ -71,11 +71,7 @@ def test_load_plugins_rejects_non_transformer() -> None:
 
 
 def test_load_plugins_wraps_load_errors() -> None:
-    eps = [
-        FakeEntryPoint(
-            "bad", "bad:Boom", raises=RuntimeError("import failed")
-        )
-    ]
+    eps = [FakeEntryPoint("bad", "bad:Boom", raises=RuntimeError("import failed"))]
     with pytest.raises(PluginError, match="failed to load plugin 'bad'"):
         load_plugins(entry_points=eps, registry={})
 

@@ -24,9 +24,7 @@ from jc_etlforge.components.transformers import (
 from jc_etlforge.core.pipeline import Pipeline
 
 
-def test_json_to_csv_with_regex_and_filter(
-    json_fixture: Path, tmp_path: Path
-) -> None:
+def test_json_to_csv_with_regex_and_filter(json_fixture: Path, tmp_path: Path) -> None:
     out = tmp_path / "out.csv"
     pipeline = (
         Pipeline("json-to-csv")
@@ -79,9 +77,7 @@ def test_csv_to_positional(csv_fixture: Path, tmp_path: Path) -> None:
         "name": FieldSpec(5, 15, align="left", fill=" "),
     }
     pipeline = (
-        Pipeline("csv-to-pos")
-        .source(CsvSource(csv_fixture))
-        .sink(PositionalFileSink(out, layout))
+        Pipeline("csv-to-pos").source(CsvSource(csv_fixture)).sink(PositionalFileSink(out, layout))
     )
     with pipeline:
         pipeline.run()

@@ -32,10 +32,7 @@ def test_pipeline_runs_source_to_sink() -> None:
 def test_pipeline_with_transformer() -> None:
     sink = ListSink()
     pipeline = (
-        Pipeline("doubled")
-        .source(ListSource([1, 2, 3]))
-        .transform(DoubleTransformer())
-        .sink(sink)
+        Pipeline("doubled").source(ListSource([1, 2, 3])).transform(DoubleTransformer()).sink(sink)
     )
 
     with pipeline:
@@ -123,9 +120,7 @@ def test_run_with_process_executor() -> None:
 
 
 def test_run_rejects_unknown_executor() -> None:
-    pipeline = (
-        Pipeline("bad").source(ListSource([1])).sink(ListSink())
-    )
+    pipeline = Pipeline("bad").source(ListSource([1])).sink(ListSink())
     with pipeline, pytest.raises(PipelineError, match="unknown executor"):
         pipeline.run(executor="celery")
 
@@ -142,10 +137,7 @@ def test_run_retries_transient_failures() -> None:
     try:
         sink = ListSink()
         pipeline = (
-            Pipeline("retry")
-            .source(ListSource([1]))
-            .transform(FlakyTransformer())
-            .sink(sink)
+            Pipeline("retry").source(ListSource([1])).transform(FlakyTransformer()).sink(sink)
         )
         with pipeline:
             pipeline.run(retries=3, retry_backoff=0.0)
@@ -163,12 +155,11 @@ def test_run_raises_after_retries_exhausted() -> None:
             .transform(FlakyTransformer())
             .sink(ListSink())
         )
-        with pipeline, pytest.raises(
-            RetryExhaustedError, match="failed after 3 attempts"
-        ):
+        with pipeline, pytest.raises(RetryExhaustedError, match="failed after 3 attempts"):
             pipeline.run(retries=3, retry_backoff=0.0)
     finally:
         FlakyTransformer.failures = 0
+
 
 def test_process_executor_preserves_metrics() -> None:
     """Metrics are counted in the parent, so they flow back with processes."""
@@ -185,6 +176,7 @@ def test_process_executor_preserves_metrics() -> None:
     assert sink.collected == [2, 4]
     assert ctx.metrics["rows.filtered"] == 2
     assert ctx.metrics["rows.transformed"] == 2
+
 
 def test_from_config_resolves_plugin_transformer() -> None:
     from jc_etlforge.core.pipeline import Pipeline

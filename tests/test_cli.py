@@ -40,24 +40,18 @@ def test_info_reports_version_and_platform(runner: CliRunner) -> None:
 
 
 def test_validate_accepts_valid_yaml(runner: CliRunner) -> None:
-    result = runner.invoke(
-        main, ["validate", str(FIXTURES / "pipeline_valid.yaml")]
-    )
+    result = runner.invoke(main, ["validate", str(FIXTURES / "pipeline_valid.yaml")])
     assert result.exit_code == 0, result.output
     assert "is valid" in result.output
 
 
 def test_validate_accepts_valid_json(runner: CliRunner) -> None:
-    result = runner.invoke(
-        main, ["validate", str(FIXTURES / "pipeline_valid.json")]
-    )
+    result = runner.invoke(main, ["validate", str(FIXTURES / "pipeline_valid.json")])
     assert result.exit_code == 0, result.output
 
 
 def test_validate_rejects_unknown_component(runner: CliRunner) -> None:
-    result = runner.invoke(
-        main, ["validate", str(FIXTURES / "pipeline_invalid.yaml")]
-    )
+    result = runner.invoke(main, ["validate", str(FIXTURES / "pipeline_invalid.yaml")])
     assert result.exit_code == EXIT_CONFIG
     assert "configuration error" in result.output
 
@@ -71,9 +65,7 @@ def test_validate_rejects_missing_file(runner: CliRunner) -> None:
 def test_validate_quiet_suppresses_success_message(
     runner: CliRunner,
 ) -> None:
-    result = runner.invoke(
-        main, ["validate", str(FIXTURES / "pipeline_valid.yaml"), "--quiet"]
-    )
+    result = runner.invoke(main, ["validate", str(FIXTURES / "pipeline_valid.yaml"), "--quiet"])
     assert result.exit_code == 0
     assert "is valid" not in result.output
 
@@ -81,9 +73,7 @@ def test_validate_quiet_suppresses_success_message(
 # -- run ----------------------------------------------------------------
 
 
-def test_run_executes_pipeline_and_prints_metrics(
-    runner: CliRunner, tmp_path: Path
-) -> None:
+def test_run_executes_pipeline_and_prints_metrics(runner: CliRunner, tmp_path: Path) -> None:
     out = tmp_path / "out.csv"
     config = tmp_path / "pipeline.yaml"
     config.write_text(
@@ -111,9 +101,7 @@ sink:
     assert len(rows) == 3
 
 
-def test_run_supports_process_executor(
-    runner: CliRunner, tmp_path: Path
-) -> None:
+def test_run_supports_process_executor(runner: CliRunner, tmp_path: Path) -> None:
     out = tmp_path / "out.csv"
     config = tmp_path / "pipeline.yaml"
     config.write_text(
@@ -130,15 +118,11 @@ sink:
         encoding="utf-8",
     )
 
-    result = runner.invoke(
-        main, ["run", str(config), "--executor", "process", "--workers", "2"]
-    )
+    result = runner.invoke(main, ["run", str(config), "--executor", "process", "--workers", "2"])
     assert result.exit_code == 0, result.output
 
 
-def test_run_quiet_suppresses_metrics(
-    runner: CliRunner, tmp_path: Path
-) -> None:
+def test_run_quiet_suppresses_metrics(runner: CliRunner, tmp_path: Path) -> None:
     out = tmp_path / "out.csv"
     config = tmp_path / "pipeline.yaml"
     config.write_text(
@@ -161,16 +145,12 @@ sink:
 
 
 def test_run_reports_config_error(runner: CliRunner) -> None:
-    result = runner.invoke(
-        main, ["run", str(FIXTURES / "pipeline_invalid.yaml")]
-    )
+    result = runner.invoke(main, ["run", str(FIXTURES / "pipeline_invalid.yaml")])
     assert result.exit_code == EXIT_CONFIG
     assert "configuration error" in result.output
 
 
-def test_run_reports_pipeline_error(
-    runner: CliRunner, tmp_path: Path
-) -> None:
+def test_run_reports_pipeline_error(runner: CliRunner, tmp_path: Path) -> None:
     """Map PipelineError raised by Pipeline.run to exit code 4.
 
     We mock Pipeline.run because the CLI cannot otherwise produce a

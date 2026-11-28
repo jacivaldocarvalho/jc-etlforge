@@ -48,15 +48,11 @@ class JsonSource(Source):
         try:
             text = self.path.read_text(encoding=self.encoding)
         except OSError as exc:
-            raise ComponentError(
-                f"JsonSource could not read {self.path}: {exc}"
-            ) from exc
+            raise ComponentError(f"JsonSource could not read {self.path}: {exc}") from exc
         try:
             data = json.loads(text)
         except json.JSONDecodeError as exc:
-            raise ComponentError(
-                f"JsonSource could not parse {self.path}: {exc}"
-            ) from exc
+            raise ComponentError(f"JsonSource could not parse {self.path}: {exc}") from exc
 
         if isinstance(data, list):
             records = data
@@ -66,8 +62,7 @@ class JsonSource(Source):
             records = [data]
         else:
             raise ComponentError(
-                f"JsonSource expected array or object in {self.path}, "
-                f"got {type(data).__name__}"
+                f"JsonSource expected array or object in {self.path}, got {type(data).__name__}"
             )
 
         for record in records:
@@ -106,16 +101,12 @@ class CsvSource(Source):
 
     def read(self, context: PipelineContext) -> Iterator[dict[str, Any]]:
         try:
-            with self.path.open(
-                "r", encoding=self.encoding, newline=""
-            ) as handle:
+            with self.path.open("r", encoding=self.encoding, newline="") as handle:
                 reader = csv.DictReader(handle, delimiter=self.delimiter)
                 for row in reader:
                     yield dict(row)
         except OSError as exc:
-            raise ComponentError(
-                f"CsvSource could not read {self.path}: {exc}"
-            ) from exc
+            raise ComponentError(f"CsvSource could not read {self.path}: {exc}") from exc
 
 
 class PositionalFileSource(Source):
@@ -151,9 +142,7 @@ class PositionalFileSource(Source):
         for field, bounds in layout.items():
             start, end = bounds
             if start < 0 or end <= start:
-                raise ComponentError(
-                    f"invalid layout for field {field!r}: {bounds!r}"
-                )
+                raise ComponentError(f"invalid layout for field {field!r}: {bounds!r}")
         self.path = Path(path)
         self.layout = layout
         self.encoding = encoding
@@ -169,11 +158,6 @@ class PositionalFileSource(Source):
                         continue
                     if len(line) < self._max_end:
                         line = line.ljust(self._max_end)
-                    yield {
-                        field: line[start:end]
-                        for field, (start, end) in self.layout.items()
-                    }
+                    yield {field: line[start:end] for field, (start, end) in self.layout.items()}
         except OSError as exc:
-            raise ComponentError(
-                f"PositionalFileSource could not read {self.path}: {exc}"
-            ) from exc
+            raise ComponentError(f"PositionalFileSource could not read {self.path}: {exc}") from exc

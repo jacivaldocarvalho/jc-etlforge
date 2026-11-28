@@ -29,9 +29,7 @@ def test_json_source_reads_array(json_fixture: Path) -> None:
 
 def test_json_source_reads_object_with_key(tmp_path: Path) -> None:
     path = tmp_path / "wrapped.json"
-    path.write_text(
-        json.dumps({"items": [{"a": 1}, {"a": 2}]}), encoding="utf-8"
-    )
+    path.write_text(json.dumps({"items": [{"a": 1}, {"a": 2}]}), encoding="utf-8")
     ctx = PipelineContext(name="t")
     records = _drain(JsonSource(path, records_key="items"), ctx)
     assert records == [{"a": 1}, {"a": 2}]
@@ -54,13 +52,9 @@ def test_csv_source_reads_rows(csv_fixture: Path) -> None:
     assert len(records) == 3
 
 
-def test_positional_source_reads_layout(
-    positional_fixture: Path, positional_layout: dict
-) -> None:
+def test_positional_source_reads_layout(positional_fixture: Path, positional_layout: dict) -> None:
     ctx = PipelineContext(name="t")
-    records = _drain(
-        PositionalFileSource(positional_fixture, positional_layout), ctx
-    )
+    records = _drain(PositionalFileSource(positional_fixture, positional_layout), ctx)
     assert records[0]["id"] == "00001"
     assert records[0]["name"].strip() == "Alice"
     assert records[0]["email"] == "alice@example.com"

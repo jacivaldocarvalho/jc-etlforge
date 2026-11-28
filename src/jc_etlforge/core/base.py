@@ -63,9 +63,7 @@ class Transformer(Component, ABC):
     def process(self, record: Any, context: PipelineContext) -> Any:
         """Transform a single record."""
 
-    def run(
-        self, records: Iterable[Any], context: PipelineContext
-    ) -> Iterator[Any]:
+    def run(self, records: Iterable[Any], context: PipelineContext) -> Iterator[Any]:
         context.logger.debug("transformer %s starting", self.name)
         for record in records:
             result = self.process(record, context)
@@ -87,9 +85,7 @@ class Sink(Component, ABC):
     def write(self, record: Any, context: PipelineContext) -> None:
         """Persist a single record."""
 
-    def run(
-        self, records: Iterable[Any], context: PipelineContext
-    ) -> None:
+    def run(self, records: Iterable[Any], context: PipelineContext) -> None:
         context.logger.debug("sink %s starting", self.name)
         for record in records:
             self.write(record, context)
