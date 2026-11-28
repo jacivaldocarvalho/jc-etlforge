@@ -1,0 +1,7 @@
+name: broken
+source:
+  type: NopeSource
+sink:
+  type: CsvSink
+  path: out.csv
+  fields: []

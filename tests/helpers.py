@@ -5,6 +5,10 @@ across the test suite. Keeping them here (instead of in ``conftest.py``)
 avoids the pytest anti-pattern of importing from ``conftest``, which can
 create duplicate module instances under ``--import-mode=importlib`` and
 lead to duplicated fixture registration.
+
+It also hosts ``DummyTransformer``, a trivial Transformer used by plugin
+tests (``test_plugins.py`` and ``test_cli.py``). Centralizing it here
+keeps test modules from importing each other.
 """
 
 from __future__ import annotations
@@ -79,4 +83,15 @@ class FlakyTransformer(Transformer):
         self._attempts += 1
         if self._attempts <= type(self).failures:
             raise RuntimeError(f"transient failure #{self._attempts}")
+        return record
+
+
+class DummyTransformer(Transformer):
+    """Trivial Transformer used by plugin and CLI tests.
+
+    Defined here (not in a test module) so both ``test_plugins.py`` and
+    ``test_cli.py`` can import it without importing each other.
+    """
+
+    def process(self, record: Any, context: PipelineContext) -> Any:
         return record

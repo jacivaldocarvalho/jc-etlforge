@@ -185,3 +185,21 @@ def test_process_executor_preserves_metrics() -> None:
     assert sink.collected == [2, 4]
     assert ctx.metrics["rows.filtered"] == 2
     assert ctx.metrics["rows.transformed"] == 2
+
+def test_from_config_resolves_plugin_transformer() -> None:
+    from jc_etlforge.core.pipeline import Pipeline
+    from jc_etlforge.plugins import clear_registry, register_plugin
+    from tests.helpers import DummyTransformer
+
+    clear_registry()
+    register_plugin("dummy", DummyTransformer)
+    try:
+        config = {
+            "source": {"type": "JsonSource", "path": "/tmp/x.json"},
+            "transformers": [{"type": "dummy"}],
+            "sink": {"type": "CsvSink", "path": "/tmp/x.csv", "fields": []},
+        }
+        pipeline = Pipeline.from_config(config)
+        assert isinstance(pipeline._transformers[0], DummyTransformer)
+    finally:
+        clear_registry()

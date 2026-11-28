@@ -1,0 +1,16 @@
+name: cli-demo
+source:
+  type: JsonSource
+  path: tests/fixtures/in.json
+transformers:
+  - type: RegexTransformer
+    field: email
+    pattern: "@example\\.com$"
+    replacement: "@example.org"
+sink:
+  type: CsvSink
+  path: tests/fixtures/out.csv
+  fields:
+    - id
+    - name
+    - email
